@@ -7,7 +7,7 @@ const mockUseNavigationParams = jest.fn();
 const mockUseNavigate = jest.fn();
 
 const mockUseGetTournamentQuery = jest.fn();
-const mockUseGetPublicTournamentQuery = jest.fn();
+const mockUseGetPublicTournamentByIdQuery = jest.fn();
 const mockUseGetTournamentManagersQuery = jest.fn();
 const mockUseGetCurrentUserQuery = jest.fn();
 const mockUseGetTournamentInvitesQuery = jest.fn();
@@ -48,14 +48,21 @@ jest.mock("../../../hooks/useAlert", () => ({
 
 jest.mock("../../../store/serviceApi", () => ({
   useGetTournamentQuery: (...args: unknown[]) => mockUseGetTournamentQuery(...args),
-  useGetPublicTournamentQuery: (...args: unknown[]) => mockUseGetPublicTournamentQuery(...args),
-  useGetTournamentManagersQuery: (...args: unknown[]) => mockUseGetTournamentManagersQuery(...args),
+  useGetPublicTournamentByIdQuery: (...args: unknown[]) =>
+    mockUseGetPublicTournamentByIdQuery(...args),
+  useGetTournamentManagersQuery: (...args: unknown[]) =>
+    mockUseGetTournamentManagersQuery(...args),
   useGetCurrentUserQuery: (...args: unknown[]) => mockUseGetCurrentUserQuery(...args),
-  useGetTournamentInvitesQuery: (...args: unknown[]) => mockUseGetTournamentInvitesQuery(...args),
-  useRespondToInviteMutation: (...args: unknown[]) => mockUseRespondToInviteMutation(...args),
-  useGetManagedTeamsQuery: (...args: unknown[]) => mockUseGetManagedTeamsQuery(...args),
-  useGetParticipantsQuery: (...args: unknown[]) => mockUseGetParticipantsQuery(...args),
-  useDeleteTournamentMutation: (...args: unknown[]) => mockUseDeleteTournamentMutation(...args),
+  useGetTournamentInvitesQuery: (...args: unknown[]) =>
+    mockUseGetTournamentInvitesQuery(...args),
+  useRespondToInviteMutation: (...args: unknown[]) =>
+    mockUseRespondToInviteMutation(...args),
+  useGetManagedTeamsQuery: (...args: unknown[]) =>
+    mockUseGetManagedTeamsQuery(...args),
+  useGetParticipantsQuery: (...args: unknown[]) =>
+    mockUseGetParticipantsQuery(...args),
+  useDeleteTournamentMutation: (...args: unknown[]) =>
+    mockUseDeleteTournamentMutation(...args),
 }));
 
 jest.mock("../../../CurrentUserContext", () => ({
@@ -69,7 +76,9 @@ jest.mock("./components", () => ({
   RosterManager: () => <div data-testid="roster-manager" />,
 }));
 
-jest.mock("./RegisterTournamentModal", () => mockForwardRefComponent("register-modal", "MockRegisterTournamentModal"));
+jest.mock("./RegisterTournamentModal", () =>
+  mockForwardRefComponent("register-modal", "MockRegisterTournamentModal")
+);
 
 jest.mock("./ContactOrganizerModal", () =>
   mockForwardRefComponent("contact-organizer-modal", "MockContactOrganizerModal")
@@ -109,6 +118,7 @@ const setupDefaultMocks = (endDate: string) => {
       description: "A tournament",
       startDate: "2026-04-23",
       endDate,
+      registrationEndsDate: "2099-12-31",
       country: "USA",
       city: "Boston",
       organizer: "Org",
@@ -120,24 +130,19 @@ const setupDefaultMocks = (endDate: string) => {
     isError: false,
   });
 
-  mockUseGetPublicTournamentQuery.mockReturnValue({
+  mockUseGetPublicTournamentByIdQuery.mockReturnValue({
     data: undefined,
     isLoading: false,
     isError: false,
   });
 
-  mockUseGetCurrentUserQuery.mockReturnValue({
-    data: {
-      userId: "U_1",
-      roles: [{ roleType: "TournamentManager", tournament: ["TR_test"] }],
-    },
-  });
-
+  const currentUser = {
+    userId: "U_1",
+    roles: [{ roleType: "TournamentManager", tournament: ["TR_test"] }],
+  };
+  mockUseGetCurrentUserQuery.mockReturnValue({ data: currentUser });
   mockUseCurrentUser.mockReturnValue({
-    currentUser: {
-      userId: "U_1",
-      roles: [{ roleType: "TournamentManager", tournament: ["TR_test"] }],
-    },
+    currentUser,
     error: undefined,
     isError: false,
     isLoading: false,
@@ -172,7 +177,7 @@ const formatDateOnly = (date: Date): string => {
   return `${year}-${month}-${day}`;
 };
 
-describe("TournamentDetails ranking button", () => {
+describe("TournamentDetails", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -209,5 +214,26 @@ describe("TournamentDetails ranking button", () => {
     expect(
       screen.getByText("Ranking becomes available after the tournament end date.")
     ).toBeInTheDocument();
+  });
+
+  it("lets a tournament manager who also manages teams register a team", () => {
+    setupDefaultMocks(formatDateOnly(new Date()));
+    mockUseGetManagedTeamsQuery.mockReturnValue({
+      data: [{ teamId: "TM_1", teamName: "Yankees", ngb: "USA" }],
+    });
+
+    render(<TournamentDetails />);
+
+    expect(screen.getByText("Manager Tools")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Register for Tournament" })).toBeInTheDocument();
+  });
+
+  it("hides team registration for a tournament manager without managed teams", () => {
+    setupDefaultMocks(formatDateOnly(new Date()));
+
+    render(<TournamentDetails />);
+
+    expect(screen.getByText("Manager Tools")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Register for Tournament" })).not.toBeInTheDocument();
   });
 });
