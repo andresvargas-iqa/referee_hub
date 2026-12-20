@@ -1,9 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import React from "react";
 
+import { CurrentUserProvider } from "../../../CurrentUserContext";
 import {
   useGetCurrentUserQuery,
   useGetManagedTeamsQuery,
+  useGetPublicTournamentByIdQuery,
   useGetTournamentQuery,
   useGetTournamentInvitesQuery,
 } from "../../../store/serviceApi";
@@ -12,6 +14,7 @@ import TournamentDetails from "./TournamentDetails";
 jest.mock("../../../store/serviceApi", () => ({
   useGetTournamentQuery: jest.fn(),
   useGetTournamentManagersQuery: () => ({ data: [{ id: "U_1" }], isError: false }),
+  useGetPublicTournamentByIdQuery: jest.fn(),
   useGetCurrentUserQuery: jest.fn(),
   useGetTournamentInvitesQuery: jest.fn(),
   useGetParticipantsQuery: () => ({ data: [], refetch: jest.fn() }),
@@ -50,6 +53,14 @@ const mockUseGetCurrentUserQuery = useGetCurrentUserQuery as jest.Mock;
 const mockUseGetManagedTeamsQuery = useGetManagedTeamsQuery as jest.Mock;
 const mockUseGetTournamentQuery = useGetTournamentQuery as jest.Mock;
 const mockUseGetTournamentInvitesQuery = useGetTournamentInvitesQuery as jest.Mock;
+const mockUseGetPublicTournamentByIdQuery = useGetPublicTournamentByIdQuery as jest.Mock;
+
+const renderDetails = () =>
+  render(
+    <CurrentUserProvider>
+      <TournamentDetails />
+    </CurrentUserProvider>
+  );
 
 describe("TournamentDetails", () => {
   beforeEach(() => {
@@ -64,8 +75,13 @@ describe("TournamentDetails", () => {
       isLoading: false,
       isError: false,
     });
+    const currentUser = { userId: "U_1", roles: [{ roleType: "TournamentManager", tournament: "TR_1" }] };
+    mockUseGetPublicTournamentByIdQuery.mockReturnValue({ data: undefined, isLoading: false, isError: false });
     mockUseGetCurrentUserQuery.mockReturnValue({
-      data: { userId: "U_1", roles: [{ roleType: "TournamentManager", tournament: "TR_1" }] },
+      data: currentUser,
+      currentData: currentUser,
+      isLoading: false,
+      isError: false,
     });
     mockUseGetTournamentInvitesQuery.mockReturnValue({ data: [], refetch: jest.fn() });
   });
@@ -73,7 +89,7 @@ describe("TournamentDetails", () => {
   it("lets a tournament manager who also manages teams register a team", () => {
     mockUseGetManagedTeamsQuery.mockReturnValue({ data: [{ teamId: "TM_1", teamName: "Yankees", ngb: "USA" }] });
 
-    render(<TournamentDetails />);
+    renderDetails();
 
     expect(screen.getByText("Manager Tools")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Register for Tournament" })).toBeInTheDocument();
@@ -82,7 +98,7 @@ describe("TournamentDetails", () => {
   it("hides team registration for a tournament manager without managed teams", () => {
     mockUseGetManagedTeamsQuery.mockReturnValue({ data: [] });
 
-    render(<TournamentDetails />);
+    renderDetails();
 
     expect(screen.getByText("Manager Tools")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Register for Tournament" })).not.toBeInTheDocument();
@@ -105,7 +121,7 @@ describe("TournamentDetails", () => {
       isError: false,
     });
 
-    render(<TournamentDetails />);
+    renderDetails();
 
     expect(screen.getByRole("button", { name: "Register Individually" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Review Individual Registrations (0)" })).toBeInTheDocument();
@@ -119,14 +135,15 @@ describe("TournamentDetails", () => {
       refetch: jest.fn(),
     });
 
-    render(<TournamentDetails />);
+    renderDetails();
 
     expect(screen.getByText("Your individual registration is approved.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Register for Tournament" })).not.toBeInTheDocument();
   });
 
   it("preserves individual registration and volunteer actions for a non-manager", () => {
-    mockUseGetCurrentUserQuery.mockReturnValue({ data: { userId: "U_2", roles: [] } });
+    const currentUser = { userId: "U_2", roles: [] };
+    mockUseGetCurrentUserQuery.mockReturnValue({ data: currentUser, currentData: currentUser, isLoading: false, isError: false });
     mockUseGetManagedTeamsQuery.mockReturnValue({ data: [] });
     mockUseGetTournamentQuery.mockReturnValue({
       data: {
@@ -145,10 +162,35 @@ describe("TournamentDetails", () => {
       refetch: jest.fn(),
     });
 
-    render(<TournamentDetails />);
+    renderDetails();
 
     expect(screen.getByText("Your individual registration is approved.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Register as Volunteer" })).toBeInTheDocument();
     expect(screen.queryByText("Manager Tools")).not.toBeInTheDocument();
+  });
+
+  it("shows individual registration for an anonymous visitor to a public tournament", () => {
+    mockUseGetCurrentUserQuery.mockReturnValue({ isLoading: false, isError: true, error: { status: 401 } });
+    mockUseGetManagedTeamsQuery.mockReturnValue({ data: [] });
+    mockUseGetPublicTournamentByIdQuery.mockReturnValue({
+      data: {
+        id: "TR_1",
+        name: "Test Cup",
+        startDate: "2099-01-01",
+        endDate: "2099-01-02",
+        isRegistrationOpen: true,
+        allowsIndividualRegistration: true,
+        allowsTeamRegistration: false,
+      },
+      isLoading: false,
+      isError: false,
+    });
+
+    renderDetails();
+
+    expect(screen.getByRole("button", { name: "Register Individually" })).toBeInTheDocument();
+    expect(mockUseGetPublicTournamentByIdQuery).toHaveBeenCalledWith(
+      { tournamentId: "TR_1" }, { skip: false }
+    );
   });
 });

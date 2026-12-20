@@ -49,6 +49,8 @@ public class RefreshPublicTournamentSnapshotCommand : IRefreshPublicTournamentSn
 				Place = t.Place,
 				Organizer = t.Organizer,
 				IsRegistrationOpen = t.IsRegistrationOpen,
+				AllowsIndividualRegistration = t.AllowsIndividualRegistration,
+				AllowsTeamRegistration = t.AllowsTeamRegistration,
 			})
 			.ToListAsync(cancellationToken);
 
@@ -67,6 +69,8 @@ public class RefreshPublicTournamentSnapshotCommand : IRefreshPublicTournamentSn
 				Place = t.Place,
 				Organizer = t.Organizer,
 				IsRegistrationOpen = t.IsRegistrationOpen,
+				AllowsIndividualRegistration = t.AllowsIndividualRegistration,
+				AllowsTeamRegistration = t.AllowsTeamRegistration,
 			})
 			.ToList();
 

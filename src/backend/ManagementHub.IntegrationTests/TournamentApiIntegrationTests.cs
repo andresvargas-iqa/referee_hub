@@ -1180,6 +1180,44 @@ public class TournamentApiIntegrationTests : IClassFixture<TestWebApplicationFac
 		errorContent.Should().Contain("registration type", "error message should mention registration type");
 	}
 
+	[Theory]
+	[InlineData(true, false)]
+	[InlineData(false, true)]
+	public async Task PublicFantasyTournament_ShouldExposeRegistrationTypes(bool allowsIndividual, bool allowsTeam)
+	{
+		await AuthenticationHelper.AuthenticateAsAsync(this._client, "referee@example.com", "password");
+		var createResponse = await this._client.PostAsJsonAsync("/api/v2/tournaments", new TournamentModel
+		{
+			Name = "Public Fantasy Registration Types",
+			Description = "Public registration types",
+			StartDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)),
+			EndDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(32)),
+			Type = TournamentType.Fantasy,
+			Country = "USA",
+			City = "Portland",
+			Organizer = "Test Organizer",
+			IsPrivate = false,
+			AllowsTeamRegistration = allowsTeam,
+			AllowsIndividualRegistration = allowsIndividual,
+		});
+		createResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+		var tournamentId = (await createResponse.Content.ReadFromJsonAsync<TournamentIdResponseDto>())!.Id;
+		this._client.DefaultRequestHeaders.Authorization = null;
+
+		var detailsResponse = await this._client.GetAsync($"/api/v2/public/tournaments/{tournamentId}");
+		detailsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+		var details = await detailsResponse.Content.ReadFromJsonAsync<PublicTournamentViewModelDto>();
+		details!.AllowsIndividualRegistration.Should().Be(allowsIndividual);
+		details.AllowsTeamRegistration.Should().Be(allowsTeam);
+
+		var listResponse = await this._client.GetAsync("/api/v2/public/tournaments");
+		listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+		var tournaments = await listResponse.Content.ReadFromJsonAsync<List<PublicTournamentViewModelDto>>();
+		var listed = tournaments!.Single(tournament => tournament.Id == tournamentId);
+		listed.AllowsIndividualRegistration.Should().Be(allowsIndividual);
+		listed.AllowsTeamRegistration.Should().Be(allowsTeam);
+	}
+
 	[Fact]
 	public async Task GetFantasyTournament_ShouldReturnRegistrationTypeFields()
 	{
