@@ -58,14 +58,6 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
           <span className="card-type">{typeName}</span>
           <span className="card-date">{dateText}</span>
         </div>
-        {hasPublishedRanking && (
-          <div className="card-ranking-badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M8 3h8v4a4 4 0 0 1-8 0V3ZM8 5H5v1a4 4 0 0 0 3 4m8-5h3v1a4 4 0 0 1-3 4M12 11v5m-3 3h6m-5-3h4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Results available
-          </div>
-        )}
         {showVolunteerRegistrationBadge && (
           <div className="card-registration-badge">Searching for volunteers</div>
         )}
@@ -76,6 +68,7 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
             <LocationIcon />
             <span>{locationText}</span>
           </div>
+          {hasPublishedRanking && <div className="card-results">Results available</div>}
           {organizer && <div className="card-organizer">Organized by: {organizer}</div>}
         </div>
       </div>

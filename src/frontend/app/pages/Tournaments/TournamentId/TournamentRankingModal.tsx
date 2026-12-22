@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import RankingPosition from "../../../components/RankingPosition";
 import {
   useGetParticipantsQuery,
   useGetTournamentRankingsQuery,
@@ -171,9 +172,9 @@ const TournamentRankingModal = ({ isOpen, tournamentId, onClose }: TournamentRan
             {rankings.length === 0 ? (
               <p className="text-gray-500">No participating teams found for this tournament.</p>
             ) : (
-              <div className="space-y-2">
+              <ol className="space-y-2">
                 {rankings.map((row, index) => (
-                  <div
+                  <li
                     key={row.teamId}
                     className="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3"
                     draggable
@@ -188,30 +189,34 @@ const TournamentRankingModal = ({ isOpen, tournamentId, onClose }: TournamentRan
                   >
                     <div className="flex items-center gap-4">
                       <span className="text-gray-400" aria-hidden="true">::</span>
-                      <span className="font-semibold text-gray-900 w-8">#{row.rankingPosition}</span>
+                      <RankingPosition position={row.rankingPosition} />
                       <span className="text-gray-800">{row.teamName}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => moveTeam(index, "up")}
-                        disabled={index === 0}
-                        className="px-3 py-1.5 text-sm border border-gray-300 rounded disabled:opacity-40"
-                      >
-                        Up
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveTeam(index, "down")}
-                        disabled={index === rankings.length - 1}
-                        className="px-3 py-1.5 text-sm border border-gray-300 rounded disabled:opacity-40"
-                      >
-                        Down
-                      </button>
+                    <div className="grid grid-cols-2 gap-2">
+                      {index > 0 ? (
+                        <button
+                          type="button"
+                          aria-label={`Move ${row.teamName} up`}
+                          onClick={() => moveTeam(index, "up")}
+                          className="px-3 py-1.5 text-sm border border-gray-300 rounded"
+                        >
+                          Up
+                        </button>
+                      ) : <span aria-hidden="true" />}
+                      {index < rankings.length - 1 ? (
+                        <button
+                          type="button"
+                          aria-label={`Move ${row.teamName} down`}
+                          onClick={() => moveTeam(index, "down")}
+                          className="px-3 py-1.5 text-sm border border-gray-300 rounded"
+                        >
+                          Down
+                        </button>
+                      ) : <span aria-hidden="true" />}
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             )}
 
             {saveError && <p className="text-sm text-red-600 mt-4">{saveError}</p>}
