@@ -241,7 +241,7 @@ describe("TournamentDetails", () => {
     expect(screen.queryByRole("button", { name: "Register for Tournament" })).not.toBeInTheDocument();
   });
 
-  it("shows standings on an anonymous public tournament page", () => {
+  it("shows standings above the description on an anonymous public tournament page", () => {
     setupDefaultMocks(formatDateOnly(new Date()));
     mockUseCurrentUser.mockReturnValue({ isAnonymous: true, isLoading: false });
     mockUseGetCurrentUserQuery.mockReturnValue({ data: undefined });
@@ -253,6 +253,11 @@ describe("TournamentDetails", () => {
 
     render(<TournamentDetails />);
 
-    expect(screen.getByTestId("standings")).toHaveTextContent("TR_test");
+    const standings = screen.getByTestId("standings");
+    expect(standings).toHaveTextContent("TR_test");
+    expect(screen.getAllByTestId(/^(standings|tournament-about)$/)).toEqual([
+      standings,
+      screen.getByTestId("tournament-about"),
+    ]);
   });
 });

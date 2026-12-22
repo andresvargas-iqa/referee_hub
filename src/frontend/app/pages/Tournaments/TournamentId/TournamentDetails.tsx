@@ -542,13 +542,13 @@ const TournamentDetailsContent = ({
 
         <div className="tournament-details-grid">
           <div>
+            <TournamentStandings tournamentId={tournamentId} />
             <TournamentAboutSection
               place={tournament.place}
               city={tournament.city}
               country={tournament.country}
               description={tournament.description}
             />
-            <TournamentStandings tournamentId={tournamentId} />
           </div>
 
           <div>
