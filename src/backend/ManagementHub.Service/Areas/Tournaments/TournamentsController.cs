@@ -1467,6 +1467,7 @@ public class TournamentsController : ControllerBase
 	/// Get all team rankings for a finished tournament.
 	/// </summary>
 	[HttpGet("{tournamentId}/rankings")]
+	[AllowAnonymous]
 	[Tags("Tournament")]
 	[ProducesResponseType(StatusCodes.Status200OK)]
 	[ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1477,7 +1478,7 @@ public class TournamentsController : ControllerBase
 			.Where(t => t.UniqueId == tournamentId.ToString() && t.DeletedAt == null)
 			.FirstOrDefaultAsync(this.HttpContext.RequestAborted);
 
-		if (tournament == null)
+		if (tournament == null || (tournament.IsPrivate && this.User.Identity?.IsAuthenticated != true))
 		{
 			return this.NotFound(new { error = "Tournament not found" });
 		}
@@ -1580,6 +1581,10 @@ public class TournamentsController : ControllerBase
 
 		this.dbContext.TournamentTeamRankings.AddRange(newRankings);
 		await this.dbContext.SaveChangesAsync(this.HttpContext.RequestAborted);
+		if (!tournament.IsPrivate)
+		{
+			await this.refreshPublicTournamentSnapshotCommand.RefreshPublicTournamentSnapshot(this.HttpContext.RequestAborted);
+		}
 
 		return this.Ok();
 	}

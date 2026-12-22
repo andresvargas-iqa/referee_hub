@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useGetTeamTournamentRankingsQuery } from "../store/serviceApi";
+import { createHref } from "../utils/navigationUtils";
+import RankingPosition from "./RankingPosition";
 
 type TeamTournamentRankingsSectionProps = {
   teamId: string;
@@ -9,7 +11,7 @@ type TeamTournamentRankingsSectionProps = {
 const TeamTournamentRankingsSection = ({ teamId }: TeamTournamentRankingsSectionProps) => {
   const { data: rankings, isLoading, isError } = useGetTeamTournamentRankingsQuery(
     { teamId },
-    { skip: !teamId }
+    { skip: !teamId, refetchOnMountOrArgChange: true }
   );
 
   return (
@@ -28,12 +30,12 @@ const TeamTournamentRankingsSection = ({ teamId }: TeamTournamentRankingsSection
             <li key={`${ranking.tournamentId}-${ranking.rankingPosition}`} className="bg-white rounded p-3 border border-gray-200">
               <div className="flex items-center justify-between gap-4">
                 <Link
-                  to={`/tournaments/${ranking.tournamentId}`}
+                  to={createHref(`/tournaments/${ranking.tournamentId}`)}
                   className="text-blue-600 hover:underline font-medium"
                 >
                   {ranking.tournamentName}
                 </Link>
-                <span className="font-semibold text-gray-800">#{ranking.rankingPosition}</span>
+                <RankingPosition position={ranking.rankingPosition} />
               </div>
             </li>
           ))}

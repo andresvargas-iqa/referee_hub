@@ -22,6 +22,7 @@ import InviteTeamsModal, {
 } from "./InviteTeamsModal";
 import AddTournamentManagerModal from "./AddTournamentManagerModal";
 import TournamentRankingModal from "./TournamentRankingModal";
+import TournamentStandings from "./TournamentStandings";
 import ActionButtonPair from "../../../components/ActionButtonPair";
 import CustomAlert, { AlertType } from "../../../components/CustomAlert";
 import { useAlert } from "../../../hooks/useAlert";
@@ -547,6 +548,7 @@ const TournamentDetailsContent = ({
               country={tournament.country}
               description={tournament.description}
             />
+            <TournamentStandings tournamentId={tournamentId} />
           </div>
 
           <div>

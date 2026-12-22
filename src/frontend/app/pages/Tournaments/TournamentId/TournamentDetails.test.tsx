@@ -107,6 +107,10 @@ jest.mock("./InviteTeamsModal", () =>
 jest.mock("./AddTournamentManagerModal", () => mockAddTournamentManagerModal);
 
 jest.mock("./TournamentRankingModal", () => mockTournamentRankingModal);
+jest.mock("./TournamentStandings", () => ({
+  __esModule: true,
+  default: ({ tournamentId }: { tournamentId: string }) => <div data-testid="standings">{tournamentId}</div>,
+}));
 
 const setupDefaultMocks = (endDate: string) => {
   mockUseNavigationParams.mockReturnValue({ tournamentId: "TR_test" });
@@ -235,5 +239,20 @@ describe("TournamentDetails", () => {
 
     expect(screen.getByText("Manager Tools")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Register for Tournament" })).not.toBeInTheDocument();
+  });
+
+  it("shows standings on an anonymous public tournament page", () => {
+    setupDefaultMocks(formatDateOnly(new Date()));
+    mockUseCurrentUser.mockReturnValue({ isAnonymous: true, isLoading: false });
+    mockUseGetCurrentUserQuery.mockReturnValue({ data: undefined });
+    mockUseGetPublicTournamentByIdQuery.mockReturnValue({
+      data: { id: "TR_test", name: "Test Tournament", startDate: "2026-04-23", endDate: "2026-04-24" },
+      isLoading: false,
+      isError: false,
+    });
+
+    render(<TournamentDetails />);
+
+    expect(screen.getByTestId("standings")).toHaveTextContent("TR_test");
   });
 });

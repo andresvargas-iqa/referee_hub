@@ -24,4 +24,11 @@ describe("TournamentCard", () => {
 
     expect(screen.queryByText("Searching for volunteers")).not.toBeInTheDocument();
   });
+
+  it("shows the results indicator without squeezing the date", () => {
+    render(<TournamentCard {...baseProps} hasPublishedRanking={true} />);
+
+    expect(screen.getByText("Results available")).toBeInTheDocument();
+    expect(screen.getByText("2026-05-10 - 2026-05-11")).toBeInTheDocument();
+  });
 });

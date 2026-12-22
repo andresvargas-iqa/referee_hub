@@ -319,6 +319,9 @@ public class TournamentApiIntegrationTests : IClassFixture<TestWebApplicationFac
 
 		var privateResponse = await this._client.GetAsync($"/api/v2/public/tournaments/{privateTournamentId}");
 		privateResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+		var privateRankingsResponse = await this._client.GetAsync($"/api/v2/tournaments/{privateTournamentId}/rankings");
+		privateRankingsResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
 	}
 
 	[Fact]
@@ -762,6 +765,19 @@ public class TournamentApiIntegrationTests : IClassFixture<TestWebApplicationFac
 		var tournamentsResponseValue = tournamentsResponse ?? throw new InvalidOperationException("Expected tournaments response payload.");
 		tournamentsResponseValue.Items.Should().Contain(t => t.Id == tournamentId && t.HasPublishedRanking,
 			"tournament list should indicate that a ranking has been published");
+
+		this._client.DefaultRequestHeaders.Authorization = null;
+		var anonymousRankingsResponse = await this._client.GetAsync($"/api/v2/tournaments/{tournamentId}/rankings");
+		anonymousRankingsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+		var anonymousRankings = await anonymousRankingsResponse.Content.ReadFromJsonAsync<List<JsonElement>>();
+		anonymousRankings.Should().ContainSingle();
+		anonymousRankings![0].GetProperty("teamId").GetString().Should().Be(yankeesTeamId);
+
+		var publicListResponse = await this._client.GetAsync("/api/v2/public/tournaments");
+		publicListResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+		var publicTournaments = await publicListResponse.Content.ReadFromJsonAsync<List<JsonElement>>();
+		publicTournaments.Should().Contain(t => t.GetProperty("id").GetString() == tournamentId &&
+			t.GetProperty("hasPublishedRanking").GetBoolean());
 	}
 
 	[Fact]

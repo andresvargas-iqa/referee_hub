@@ -46,16 +46,10 @@
 
 .tournament-card .card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 0.5rem;
-}
-
-.tournament-card .card-header-right {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
 }
 
 .tournament-card .card-type {
@@ -77,14 +71,88 @@
 }
 
 .tournament-card .card-ranking-badge {
-  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.35rem;
+  background-color: #f0f3f6;
+  color: #465e73;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tournament-card .card-ranking-badge svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.ranking-position {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #f0f2f4;
+  color: #4b5563;
+  font-size: 0.875rem;
   font-weight: 700;
-  color: #0f5132;
-  background-color: #d1fae5;
-  border: 1px solid #10b981;
-  padding: 0.2rem 0.45rem;
-  border-radius: 9999px;
-  white-space: nowrap;
+}
+
+.ranking-position--gold {
+  background: #f4ecd5;
+  color: #735a20;
+}
+
+.ranking-position--silver {
+  background: #e8ebee;
+  color: #4d5964;
+}
+
+.ranking-position--bronze {
+  background: #f0e2d9;
+  color: #78503a;
+}
+
+.tournament-standings {
+  margin-top: 1.5rem;
+}
+
+.tournament-standings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tournament-standings-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tournament-standings-row:last-child {
+  border-bottom: 0;
+}
+
+.tournament-standings-team {
+  color: #1e3a5f;
+  font-weight: 600;
+}
+
+a.tournament-standings-team:hover {
+  text-decoration: underline;
+}
+
+.tournament-standings-message {
+  color: #4b5563;
+  font-size: 0.875rem;
 }
 
 .tournament-card .card-registration-badge {

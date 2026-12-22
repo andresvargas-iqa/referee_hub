@@ -44,6 +44,12 @@ This directory contains detailed implementation guidelines for the tournament ma
    - Returns users associated with team (players/coaches)
    - Team manager and NGB admin access
 
+## Tournament standings
+
+Tournament managers can publish final team rankings after the tournament ends. Published standings appear on the tournament page and each team's tournament rankings section. First, second, and third places are marked in gold, silver, and bronze.
+
+Standings for public tournaments are available without signing in. The public tournament snapshot is refreshed when rankings are saved so the tournament list can indicate when results are available.
+
 ## How to Use These Guidelines
 
 Each phase document includes:
