@@ -24,4 +24,5 @@ public class PublicTournamentSnapshotTournament
 	public string? Place { get; init; }
 	public required string Organizer { get; init; }
 	public required bool IsRegistrationOpen { get; init; }
+	public bool HasPublishedRanking { get; init; }
 }

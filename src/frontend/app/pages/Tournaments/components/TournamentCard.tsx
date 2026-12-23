@@ -12,6 +12,7 @@ interface TournamentCardProps {
   location: string;
   bannerImageUrl?: string;
   organizer?: string;
+  hasPublishedRanking?: boolean;
   showVolunteerRegistrationBadge?: boolean;
   onClick?: () => void;
 }
@@ -36,6 +37,7 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
   location,
   bannerImageUrl,
   organizer,
+  hasPublishedRanking,
   showVolunteerRegistrationBadge,
   onClick,
 }) => {
@@ -66,6 +68,7 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
             <LocationIcon />
             <span>{locationText}</span>
           </div>
+          {hasPublishedRanking && <div className="card-results">Results available</div>}
           {organizer && <div className="card-organizer">Organized by: {organizer}</div>}
         </div>
       </div>

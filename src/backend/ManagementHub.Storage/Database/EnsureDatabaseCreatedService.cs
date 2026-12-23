@@ -18,15 +18,16 @@ public class EnsureDatabaseCreatedService : DatabaseStartupService
 	{
 	}
 
-	protected override async Task ExecuteAsync(ManagementHubDbContext dbContext, CancellationToken stoppingToken)
+	protected override Task ExecuteAsync(ManagementHubDbContext dbContext, CancellationToken stoppingToken)
 	{
 		try
 		{
 			this.logger.LogInformation(0x6b0bd000, "Ensuring database is created...");
 
-			await dbContext.Database.EnsureCreatedAsync(stoppingToken);
+			dbContext.Database.EnsureCreated();
 
 			this.logger.LogInformation(0x6b0bd001, "Ensuring database is created completed.");
+			return Task.CompletedTask;
 		}
 		catch (Exception ex)
 		{

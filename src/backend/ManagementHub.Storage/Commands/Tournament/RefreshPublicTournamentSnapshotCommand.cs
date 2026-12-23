@@ -49,6 +49,7 @@ public class RefreshPublicTournamentSnapshotCommand : IRefreshPublicTournamentSn
 				Place = t.Place,
 				Organizer = t.Organizer,
 				IsRegistrationOpen = t.IsRegistrationOpen,
+				HasPublishedRanking = t.TournamentTeamRankings.Any(r => r.DeletedAt == null),
 			})
 			.ToListAsync(cancellationToken);
 
@@ -67,6 +68,7 @@ public class RefreshPublicTournamentSnapshotCommand : IRefreshPublicTournamentSn
 				Place = t.Place,
 				Organizer = t.Organizer,
 				IsRegistrationOpen = t.IsRegistrationOpen,
+				HasPublishedRanking = t.HasPublishedRanking,
 			})
 			.ToList();
 

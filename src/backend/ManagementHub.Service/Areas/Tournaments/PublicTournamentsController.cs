@@ -224,6 +224,7 @@ public class PublicTournamentsController : ControllerBase
 			Organizer = tournament.Organizer,
 			IsPrivate = false,
 			IsRegistrationOpen = tournament.IsRegistrationOpen,
+			HasPublishedRanking = tournament.HasPublishedRanking,
 			BannerImageUrl = bannerUrls.TryGetValue(tournament.Id, out var uri) ? uri?.ToString() : null,
 			IsCurrentUserInvolved = false,
 		}).ToList();
@@ -249,6 +250,7 @@ public class PublicTournamentsController : ControllerBase
 			Organizer = tournament.Organizer,
 			IsPrivate = false,
 			IsRegistrationOpen = tournament.IsRegistrationOpen,
+			HasPublishedRanking = tournament.HasPublishedRanking,
 			BannerImageUrl = bannerUri?.ToString(),
 			IsCurrentUserInvolved = false,
 		};
