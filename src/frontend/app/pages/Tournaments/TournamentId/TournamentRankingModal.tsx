@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { faArrowDown, faArrowUp } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import RankingPosition from "../../../components/RankingPosition";
 import {
   useGetParticipantsQuery,
@@ -200,7 +202,7 @@ const TournamentRankingModal = ({ isOpen, tournamentId, onClose }: TournamentRan
                           onClick={() => moveTeam(index, "up")}
                           className="px-3 py-1.5 text-sm border border-gray-300 rounded"
                         >
-                          Up
+                          <FontAwesomeIcon icon={faArrowUp} aria-hidden="true" />
                         </button>
                       ) : <span aria-hidden="true" />}
                       {index < rankings.length - 1 ? (
@@ -210,7 +212,7 @@ const TournamentRankingModal = ({ isOpen, tournamentId, onClose }: TournamentRan
                           onClick={() => moveTeam(index, "down")}
                           className="px-3 py-1.5 text-sm border border-gray-300 rounded"
                         >
-                          Down
+                          <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" />
                         </button>
                       ) : <span aria-hidden="true" />}
                     </div>

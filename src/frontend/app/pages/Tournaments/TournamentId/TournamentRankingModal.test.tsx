@@ -40,6 +40,8 @@ describe("TournamentRankingModal", () => {
     expect(within(rows[0]).getByRole("button", { name: "Move Alpha down" })).toBeInTheDocument();
     expect(within(rows[1]).getByRole("button", { name: "Move Bravo up" })).toBeInTheDocument();
     expect(within(rows[1]).getByRole("button", { name: "Move Bravo down" })).toBeInTheDocument();
+    expect(within(rows[1]).getByRole("button", { name: "Move Bravo up" })).toContainHTML('data-icon="arrow-up"');
+    expect(within(rows[1]).getByRole("button", { name: "Move Bravo down" })).toContainHTML('data-icon="arrow-down"');
     expect(within(rows[2]).getByRole("button", { name: "Move Charlie up" })).toBeInTheDocument();
     expect(within(rows[2]).queryByRole("button", { name: "Move Charlie down" })).not.toBeInTheDocument();
     expect(within(rows[0]).getByLabelText("gold - position 1")).toHaveClass("ranking-position--gold");
@@ -54,6 +56,9 @@ describe("TournamentRankingModal", () => {
     expect(within(reorderedRows[0]).queryByRole("button", { name: "Move Bravo up" })).not.toBeInTheDocument();
     expect(within(reorderedRows[1]).getByText("Alpha")).toBeInTheDocument();
     expect(within(reorderedRows[1]).getByLabelText("silver - position 2")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Move Bravo down" }));
+    expect(within(screen.getAllByRole("listitem")[1]).getByText("Bravo")).toBeInTheDocument();
   });
 
   it("shows no movement controls for a single team", () => {
